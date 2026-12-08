@@ -1,0 +1,17 @@
+# The Challenges of Creating Numerical Tic-Tac-Toe and Its Easy Aspects
+
+There are aspects of creating such game, which were quite easy for me and some, which were not.
+
+**Easy Aspects:**
+- Creation of the 3x3 board and its initialization.
+- Splitting the numbers into odd and even for the two players.
+- Keeping track of numbers already used.
+- Giving an option to pick whether the game will be played by Human or Random Computer.
+
+**Challenges:**
+- Implementation of win condition since I needed to check all rows, columns and diagonals and make sure they give 15 as the sum.
+- Making sure that every number can be used only once and that player picks a number from his possible numbers.
+- Validation of input and integration with the framework.
+- Correct implementation of the undo and valid move methods.
+
+Overall, the hardest thing was the game rules integration with the framework and the easiest one was the board and player creation.
