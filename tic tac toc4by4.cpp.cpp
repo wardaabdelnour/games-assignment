@@ -1,0 +1,266 @@
+#include"Board.h"
+#include "Player.h"
+#include"Game.h"
+#include <iostream>
+#include<cstdlib>
+using namespace std;
+
+    Board::Board()
+    {
+        InitializeBoard();
+    }
+    void Board::InitializeBoard()
+    {
+        for (int i = 0; i < SIZE; i++)
+        {
+            for (int j = 0; j < SIZE; j++)
+            {
+                board[i][j] = '.';
+            }
+        }
+        board[0][0] = 'X';
+        board[0][1] = 'X';
+        board[1][0] = 'X';
+        board[1][1] = 'X';
+
+        board[2][2] = 'O';
+        board[2][3] = 'O';
+        board[3][2] = 'O';
+        board[3][3] = 'O';
+    }
+    void Board::DisplayBoard() const{
+        cout << "   0 1 2 3\n";
+
+        for (int i = 0; i < SIZE; i++)
+        {
+            cout << i << "  ";
+
+            for (int j = 0; j < SIZE; j++)
+            {
+                cout << board[i][j] << " ";
+            }
+
+            cout << endl;
+        }
+    }
+
+    bool Board::IsEmpty(int row, int col) const
+    {
+        if (row < 0 || row >= SIZE || col < 0 || col >= SIZE)
+            return false;
+
+        return board[row][col] == '.';
+    }
+
+    bool Board::IsValidMove(char playerSymbol,
+        int fromRow, int fromCol,
+        int toRow, int toCol) const
+    {
+       
+        if (fromRow < 0 || fromRow >= SIZE ||
+            fromCol < 0 || fromCol >= SIZE)
+            return false;
+
+        
+        if (board[fromRow][fromCol] != playerSymbol)
+            return false;
+
+       
+        if (!IsEmpty(toRow, toCol))
+            return false;
+
+        bool horizontal = (fromRow == toRow &&
+            (toCol == fromCol + 1 || toCol == fromCol - 1));
+
+        bool vertical = (fromCol == toCol &&
+            (toRow == fromRow + 1 || toRow == fromRow - 1));
+
+        return horizontal || vertical;
+    }
+
+    bool Board::MoveToken(char playerSymbol,
+        int fromRow, int fromCol,
+        int toRow, int toCol)
+    {
+        if (!IsValidMove(playerSymbol, fromRow, fromCol, toRow, toCol))
+            return false;
+
+        board[toRow][toCol] = board[fromRow][fromCol];
+
+        board[fromRow][fromCol] = '.';
+
+        return true;
+    }
+    bool Board::CheckWin(char playerSymbol) const
+    {
+        
+
+        int directions[4][2] =
+        {
+            {0, 1},
+            {1, 0},
+            {1, 1},
+            {1, -1}
+        };
+
+        for (int row = 0; row < SIZE; row++)
+        {
+            for (int col = 0; col < SIZE; col++)
+            {
+                
+                if (board[row][col] != playerSymbol)
+                    continue;
+
+                for (int d = 0; d < 4; d++)
+                {
+                    int dr = directions[d][0];
+                    int dc = directions[d][1];
+
+                    int row2 = row + dr;
+                    int col2 = col + dc;
+
+                    int row3 = row + 2 * dr;
+                    int col3 = col + 2 * dc;
+
+                    
+                    if (row3 < 0 || row3 >= SIZE ||
+                        col3 < 0 || col3 >= SIZE)
+                        continue;
+
+                    
+                    if (board[row2][col2] == playerSymbol &&
+                        board[row3][col3] == playerSymbol)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    Player::Player(string name, char symbol) {
+        playerName = name;
+        playerSymbol = symbol;
+    }
+   string Player::GetName() const{
+        return playerName;
+    }
+   char Player::GetSymbol() const{
+       return playerSymbol;
+   }
+
+   Game::Game(string player1Name, string player2Name)
+       : board(),
+       player1(player1Name, 'X'),
+       player2(player2Name, 'O'),
+       isPlayer1Turn(true),
+       gameOver(false)
+   {
+
+   }
+   Player& Game::GetCurrentPlayer() {
+       if (isPlayer1Turn == true) {
+           return player1;
+       }
+       else
+           return player2;
+   }
+
+   void Game::SwitchPlayer()
+   {
+       if (isPlayer1Turn == true) {
+           isPlayer1Turn = false;
+       }
+       else
+           isPlayer1Turn = true;
+   }
+
+   void Game::PlayTurn()
+   {
+       
+       Player& currentPlayer = GetCurrentPlayer();
+
+       cout << "\nCurrent Player: " << currentPlayer.GetName() << endl;
+       cout << "Your Symbol: " << currentPlayer.GetSymbol() << endl;
+
+       int fromRow, fromCol;
+       int toRow, toCol;
+
+       bool validMove = false;
+
+       
+       while (!validMove)
+       {
+           cout << "Enter token position (row col): ";
+           cin >> fromRow >> fromCol;
+
+           cout << "Enter new position (row col): ";
+           cin >> toRow >> toCol;
+
+           validMove = board.MoveToken(
+               currentPlayer.GetSymbol(),
+               fromRow, fromCol,
+               toRow, toCol
+           );
+
+           if (!validMove)
+           {
+               cout << "Invalid Move! Try Again.\n";
+           }
+       }
+
+       
+       board.DisplayBoard();
+
+       
+       if (board.CheckWin(currentPlayer.GetSymbol()))
+       {
+           cout << "\nCongratulations! "
+               << currentPlayer.GetName() << " Wins!\n";
+
+           gameOver = true;
+       }
+       else
+       {
+           
+           SwitchPlayer();
+       }
+   }
+
+   void Game::RunGame()
+   {
+       cout << "\n===== 4 x 4 Tic-Tac-Toe =====\n";
+
+       
+       board.DisplayBoard();
+
+       
+       while (!gameOver)
+       {
+           PlayTurn();
+       }
+
+       cout << "\nGame Over!\n";
+   }
+
+
+int main()
+{
+    string name1, name2;
+
+    cout << "Enter Player 1 Name: ";
+    cin >> name1;
+
+    cout << "Enter Player 2 Name: ";
+    cin >> name2;
+
+    Game game(name1, name2);
+
+    game.RunGame();
+
+    return 0;
+
+}
+
