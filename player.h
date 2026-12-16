@@ -4,13 +4,10 @@
 #define PLAYER_H
 
 #include <string>
+#include "BoardGame_Framework.h"
 
-class Player
+class Player : public bgf::Player<char>
 {
-private:
-    std::string _name;
-    char _symbol;
-
 public:
     Player(const std::string& name, char symbol);
 

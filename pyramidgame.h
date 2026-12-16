@@ -5,22 +5,19 @@
 #include "Player.h"
 #include "PyramidBoard.h"
 
+#include <memory>
 #include <string>
 
 class PyramidGame
 {
 private:
-    PyramidBoard _board;
+    std::shared_ptr<PyramidBoard> _board;
 
-    Player _players[2];
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> _players;
 
-    int _currentPlayerIndex;
+    void playTurn(bgf::GameEngine<char>& engine);
 
-    void playTurn();
-
-    void switchPlayer();
-
-    void displayResult() const;
+    void displayResult(const bgf::GameEngine<char>& engine) const;
 
 public:
     PyramidGame(const std::string& player1Name,
